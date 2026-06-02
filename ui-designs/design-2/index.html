@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FridgeChef — Design 2 (Cold Fridge)</title>
+<style>
+  :root {
+    /* Cool-tone palette */
+    --white: #ffffff;
+    --frost: #eef5f8;
+    --ice: #dcebf1;
+    --ice-deep: #c7dde6;
+
+    /* Light gray / brushed metal */
+    --metal-1: #f4f6f7;
+    --metal-2: #e4e9ec;
+    --metal-3: #d2dade;
+    --metal-4: #b9c4ca;
+    --metal-line: #aab6bd;
+
+    /* Cool accents */
+    --cyan: #4aa6c4;
+    --cyan-deep: #2f7e9c;
+    --teal: #5bb5b0;
+    --glow: #bfe9f5;
+
+    /* Text */
+    --ink: #233038;
+    --ink-soft: #5d6e77;
+    --ink-faint: #8a9aa2;
+
+    --radius: 20px;
+    --radius-sm: 14px;
+    --shadow-cold: 0 10px 30px -12px rgba(47, 126, 156, 0.35);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #eaf3f7 0%, #dce8ee 45%, #c9d8df 100%);
+    color: var(--ink);
+  }
+
+  /* ---------- Phone frame ---------- */
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    border-radius: 46px;
+    background: #0c1417;
+    padding: 12px;
+    box-shadow:
+      0 40px 80px -30px rgba(20, 45, 60, 0.55),
+      inset 0 0 0 2px #2a3a42;
+  }
+
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 36px;
+    overflow: hidden;
+    background: var(--white);
+    perspective: 1400px;
+  }
+
+  /* status bar */
+  .statusbar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 52px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 26px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    pointer-events: none;
+  }
+  .statusbar .dots { display: flex; gap: 5px; align-items: center; }
+  .statusbar .dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* ---------- Fridge door overlay ---------- */
+  .door-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .door {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform: rotateY(0deg);
+    transition: transform 1.5s cubic-bezier(0.72, 0, 0.18, 1);
+    background:
+      linear-gradient(105deg, var(--metal-1) 0%, var(--metal-2) 38%, var(--metal-3) 72%, var(--metal-4) 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(255,255,255,0.6),
+      inset -22px 0 40px -20px rgba(60,80,90,0.5);
+    pointer-events: auto;
+    overflow: hidden;
+  }
+  /* brushed-metal streaks */
+  .door::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(100deg,
+        rgba(255,255,255,0.0) 0px,
+        rgba(255,255,255,0.16) 1px,
+        rgba(255,255,255,0.0) 3px,
+        rgba(90,110,120,0.04) 6px);
+    opacity: 0.7;
+  }
+  .open .door { transform: rotateY(-115deg); }
+  /* when open, let taps fall through to the app/nav below */
+  .open .door { pointer-events: none; }
+
+  /* faster swing used for tab switches */
+  .door-quick .door { transition: transform .5s cubic-bezier(0.72, 0, 0.18, 1); }
+  /* hide the launch branding during quick tab swings — just the metal door */
+  .door-quick .door-brand,
+  .door-quick .door-tap { opacity: 0; transition: opacity .15s ease; }
+
+  .door-handle {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 280px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #cfd8dc, #eef3f5 40%, #b6c2c8);
+    box-shadow:
+      0 6px 14px -4px rgba(40,60,70,0.5),
+      inset 0 0 0 1px rgba(255,255,255,0.5);
+  }
+  .door-brand {
+    position: absolute;
+    top: 120px; left: 0; right: 0;
+    text-align: center;
+    z-index: 2;
+  }
+  .door-brand .logo {
+    width: 92px; height: 92px;
+    margin: 0 auto 18px;
+    border-radius: 26px;
+    background: linear-gradient(145deg, var(--white), var(--ice));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-cold), inset 0 0 0 1px rgba(255,255,255,0.7);
+    font-size: 44px;
+  }
+  .door-brand h1 {
+    font-size: 26px;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+  .door-brand h1 b { color: var(--cyan-deep); }
+  .door-brand p { margin-top: 6px; color: var(--ink-soft); font-size: 13px; }
+
+  .door-tap {
+    position: absolute;
+    bottom: 90px; left: 0; right: 0;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    animation: breathe 2.2s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100% { opacity: .45 } 50% { opacity: 1 } }
+
+  /* cold interior light bloom when door opens */
+  .cold-bloom {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: radial-gradient(120% 80% at 0% 50%, rgba(191,233,245,0.9), rgba(191,233,245,0) 55%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .6s ease;
+  }
+  .open .cold-bloom { opacity: 1; animation: bloomFade 2s ease .6s forwards; }
+  @keyframes bloomFade { to { opacity: 0; } }
+
+  /* ---------- App content ---------- */
+  .app {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, var(--frost) 0%, var(--white) 22%);
+    display: flex;
+    flex-direction: column;
+  }
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 60px 20px 110px;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  .view { display: none; animation: rise .45s ease both; }
+  .view.active { display: block; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* header */
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .top .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--cyan-deep); }
+  .top h2 { font-size: 28px; letter-spacing: -0.5px; margin-top: 2px; }
+  .temp-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--white);
+    border: 1px solid var(--ice-deep);
+    box-shadow: var(--shadow-cold);
+    font-size: 13px; font-weight: 700; color: var(--cyan-deep);
+  }
+  .temp-pill .snow { font-size: 14px; }
+
+  /* big photo button */
+  .photo-btn {
+    position: relative;
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    color: var(--white);
+    text-align: left;
+    padding: 22px 22px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--cyan-deep) 100%);
+    box-shadow: 0 18px 34px -14px rgba(47, 126, 156, 0.7);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .photo-btn:hover { transform: translateY(-2px); box-shadow: 0 24px 40px -14px rgba(47,126,156,0.85); }
+  .photo-btn:active { transform: translateY(0); }
+  .photo-btn .cam {
+    flex: none;
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    backdrop-filter: blur(4px);
+  }
+  .photo-btn .lbl b { display: block; font-size: 18px; }
+  .photo-btn .lbl span { font-size: 13px; opacity: 0.85; }
+  .photo-btn::after {
+    content: "";
+    position: absolute; top: -40%; right: -10%;
+    width: 70%; height: 180%;
+    background: radial-gradient(closest-side, rgba(255,255,255,0.25), transparent);
+    transform: rotate(20deg);
+  }
+
+  .manual {
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px;
+    border-radius: var(--radius-sm);
+    border: 1.5px dashed var(--ice-deep);
+    background: var(--white);
+    color: var(--cyan-deep);
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+  }
+  .manual:hover { background: var(--frost); border-color: var(--cyan); }
+
+  .section-title {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 26px 2px 12px;
+  }
+  .section-title h3 { font-size: 16px; }
+  .section-title a { font-size: 13px; color: var(--cyan-deep); font-weight: 600; text-decoration: none; }
+
+  /* trending horizontal scroll */
+  .trending {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scrollbar-width: none;
+    margin: 0 -20px;
+    padding-left: 20px; padding-right: 20px;
+  }
+  .trending::-webkit-scrollbar { display: none; }
+  .trend-card {
+    flex: none;
+    width: 150px;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    border: 1px solid var(--metal-2);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .trend-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-cold); border-color: var(--glow); }
+  .trend-card .thumb {
+    height: 96px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px;
+    background: linear-gradient(160deg, var(--ice), var(--frost));
+  }
+  .trend-card .meta { padding: 10px 12px 13px; }
+  .trend-card .meta b { font-size: 14px; display: block; }
+  .trend-card .meta span { font-size: 12px; color: var(--ink-faint); }
+
+  /* shelves */
+  .shelf {
+    position: relative;
+    background: var(--white);
+    border: 1px solid var(--metal-2);
+    border-radius: var(--radius-sm);
+    padding: 14px 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 16px -12px rgba(47,126,156,0.4);
+  }
+  .shelf-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .shelf-head h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-soft); }
+  .shelf-head .count { margin-left: auto; font-size: 12px; color: var(--ink-faint); }
+  .items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 13px;
+    border-radius: 12px;
+    background: var(--frost);
+    border: 1px solid transparent;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s;
+  }
+  .chip .ico { font-size: 16px; }
+  .chip .exp { font-size: 11px; color: var(--ink-faint); font-weight: 600; }
+  .chip:hover, .chip.sel {
+    background: var(--glow);
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 4px rgba(191,233,245,0.5);
+    color: var(--cyan-deep);
+  }
+  .chip.soon .exp { color: #c9772f; }
+
+  /* the wooden shelf line under each shelf */
+  .shelf::after {
+    content: "";
+    position: absolute;
+    left: 10px; right: 10px; bottom: -8px;
+    height: 6px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--metal-3), var(--metal-2), var(--metal-3));
+    box-shadow: 0 3px 6px -2px rgba(60,80,90,0.4);
+  }
+
+  /* ---------- Your Taste view ---------- */
+  .taste-card {
+    width: 100%;
+    text-align: left;
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    border: 1.5px solid var(--metal-2);
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .taste-card .t-ico {
+    flex: none;
+    width: 50px; height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, var(--ice), var(--frost));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+  }
+  .taste-card .t-txt b { font-size: 16px; display: block; }
+  .taste-card .t-txt span { font-size: 13px; color: var(--ink-soft); }
+  .taste-card .check {
+    margin-left: auto;
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid var(--metal-4);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--white); font-size: 14px;
+    transition: all .18s ease;
+  }
+  .taste-card:hover { border-color: var(--glow); box-shadow: var(--shadow-cold); }
+  .taste-card.sel {
+    border-color: var(--cyan);
+    background: linear-gradient(160deg, var(--frost), var(--white));
+    box-shadow: 0 0 0 4px rgba(191,233,245,0.45);
+  }
+  .taste-card.sel .check { background: var(--cyan); border-color: var(--cyan); }
+  .taste-card.sel .t-ico { background: linear-gradient(160deg, var(--glow), var(--ice)); }
+
+  /* ---------- Notifications ---------- */
+  .notif {
+    display: flex; gap: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    border: 1px solid var(--metal-2);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .notif:hover { border-color: var(--glow); box-shadow: var(--shadow-cold); }
+  .notif .n-ico {
+    flex: none; width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    background: linear-gradient(160deg, var(--ice), var(--frost));
+  }
+  .notif.alert .n-ico { background: linear-gradient(160deg, #ffe2c4, #fff2e3); }
+  .notif .n-txt b { font-size: 14px; display: block; margin-bottom: 2px; }
+  .notif .n-txt p { font-size: 13px; color: var(--ink-soft); line-height: 1.4; }
+  .notif .n-txt time { font-size: 11px; color: var(--ink-faint); display: block; margin-top: 6px; }
+
+  /* ---------- Bottom nav ---------- */
+  .nav {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 88px;
+    padding: 8px 18px 24px;
+    display: flex;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid var(--metal-2);
+    z-index: 20;
+  }
+  .nav button {
+    flex: 1;
+    border: none; background: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--ink-faint);
+    font-size: 11px; font-weight: 600;
+    transition: color .18s ease;
+    position: relative;
+  }
+  .nav button .nico {
+    font-size: 22px;
+    width: 46px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+    transition: background .18s ease, transform .18s ease;
+  }
+  .nav button.active { color: var(--cyan-deep); }
+  .nav button.active .nico {
+    background: var(--glow);
+    transform: translateY(-1px);
+  }
+  .nav button .badge {
+    position: absolute;
+    top: -2px; right: 50%; margin-right: -22px;
+    min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 8px;
+    background: var(--cyan-deep);
+    color: #fff; font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .hint {
+    position: fixed;
+    bottom: 18px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: var(--ink-soft);
+    background: rgba(255,255,255,0.7);
+    padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--metal-3);
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen" id="screen">
+      <!-- status bar -->
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="dots"><span></span><span></span><span></span></span>
+      </div>
+
+      <!-- cold interior bloom -->
+      <div class="cold-bloom"></div>
+
+      <!-- ===== App content (revealed behind door) ===== -->
+      <div class="app">
+        <div class="scroll">
+
+          <!-- YOUR FRIDGE (home) -->
+          <section class="view active" data-view="fridge">
+            <div class="top">
+              <div>
+                <div class="eyebrow">Your Fridge</div>
+                <h2>Good morning, Ethan</h2>
+              </div>
+              <div class="temp-pill"><span class="snow">❄</span> 38°F</div>
+            </div>
+
+            <button class="photo-btn" onclick="snap(this)">
+              <span class="cam">📷</span>
+              <span class="lbl">
+                <b>Scan my fridge</b>
+                <span>Snap a photo — we'll add the items</span>
+              </span>
+            </button>
+            <button class="manual">＋ Add ingredients manually</button>
+
+            <div class="section-title">
+              <h3>Trending now</h3>
+              <a href="#">See all</a>
+            </div>
+            <div class="trending">
+              <div class="trend-card"><div class="thumb">🍜</div><div class="meta"><b>Miso Ramen</b><span>4 of your items</span></div></div>
+              <div class="trend-card"><div class="thumb">🥗</div><div class="meta"><b>Spinach Salad</b><span>5 of your items</span></div></div>
+              <div class="trend-card"><div class="thumb">🍳</div><div class="meta"><b>Veggie Omelette</b><span>3 of your items</span></div></div>
+              <div class="trend-card"><div class="thumb">🍝</div><div class="meta"><b>Garlic Pasta</b><span>2 of your items</span></div></div>
+            </div>
+
+            <div class="section-title">
+              <h3>On your shelves</h3>
+              <a href="#">Edit</a>
+            </div>
+
+            <div class="shelf">
+              <div class="shelf-head"><span>🥬</span><h4>Produce</h4><span class="count">4 items</span></div>
+              <div class="items">
+                <div class="chip"><span class="ico">🥬</span> Spinach <span class="exp">3d</span></div>
+                <div class="chip soon"><span class="ico">🍅</span> Tomatoes <span class="exp">1d</span></div>
+                <div class="chip"><span class="ico">🧄</span> Garlic <span class="exp">20d</span></div>
+                <div class="chip"><span class="ico">🥕</span> Carrots <span class="exp">9d</span></div>
+              </div>
+            </div>
+
+            <div class="shelf">
+              <div class="shelf-head"><span>🥚</span><h4>Dairy &amp; Protein</h4><span class="count">3 items</span></div>
+              <div class="items">
+                <div class="chip"><span class="ico">🥚</span> Eggs <span class="exp">12d</span></div>
+                <div class="chip soon"><span class="ico">🍗</span> Chicken <span class="exp">2d</span></div>
+                <div class="chip"><span class="ico">🧀</span> Cheese <span class="exp">14d</span></div>
+              </div>
+            </div>
+
+            <div class="shelf">
+              <div class="shelf-head"><span>🧂</span><h4>Condiments</h4><span class="count">2 items</span></div>
+              <div class="items">
+                <div class="chip"><span class="ico">🌶️</span> Hot Sauce <span class="exp">90d</span></div>
+                <div class="chip"><span class="ico">🫙</span> Soy Sauce <span class="exp">120d</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- YOUR TASTE -->
+          <section class="view" data-view="taste">
+            <div class="top">
+              <div>
+                <div class="eyebrow">Your Taste</div>
+                <h2>How do you<br>want to cook?</h2>
+              </div>
+            </div>
+            <button class="taste-card sel" onclick="pickTaste(this)">
+              <span class="t-ico">👨‍🍳</span>
+              <span class="t-txt"><b>Cook anything</b><span>Surprise me — fancy or simple</span></span>
+              <span class="check">✓</span>
+            </button>
+            <button class="taste-card" onclick="pickTaste(this)">
+              <span class="t-ico">🥗</span>
+              <span class="t-txt"><b>Cook healthy</b><span>Balanced, fresh, lighter meals</span></span>
+              <span class="check">✓</span>
+            </button>
+            <button class="taste-card" onclick="pickTaste(this)">
+              <span class="t-ico">💸</span>
+              <span class="t-txt"><b>Cook on a budget</b><span>Use what I have, waste nothing</span></span>
+              <span class="check">✓</span>
+            </button>
+
+            <div class="section-title"><h3>Fine-tune</h3></div>
+            <div class="shelf">
+              <div class="items">
+                <div class="chip sel">🥢 Asian</div>
+                <div class="chip">🍝 Italian</div>
+                <div class="chip">🌮 Mexican</div>
+                <div class="chip sel">⚡ Quick meals</div>
+                <div class="chip">🌱 Vegetarian</div>
+                <div class="chip">🥜 Nut-free</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- NOTIFICATIONS -->
+          <section class="view" data-view="bell">
+            <div class="top">
+              <div>
+                <div class="eyebrow">Notifications</div>
+                <h2>Stay fresh</h2>
+              </div>
+            </div>
+            <div class="notif alert">
+              <span class="n-ico">📸</span>
+              <span class="n-txt">
+                <b>Time for a fridge check-in</b>
+                <p>You haven't updated your fridge in a bit! Take a photo now to get fresh recommendations.</p>
+                <time>2 hours ago</time>
+              </span>
+            </div>
+            <div class="notif">
+              <span class="n-ico">⏳</span>
+              <span class="n-txt">
+                <b>Use it before you lose it</b>
+                <p>Your tomatoes expire tomorrow. Try the Spinach Salad to use them up.</p>
+                <time>Yesterday</time>
+              </span>
+            </div>
+            <div class="notif">
+              <span class="n-ico">✨</span>
+              <span class="n-txt">
+                <b>3 new recipes for you</b>
+                <p>Based on the chicken and eggs you just added.</p>
+                <time>Yesterday</time>
+              </span>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- bottom nav -->
+        <nav class="nav">
+          <button onclick="go('taste', this)"><span class="nico">🧊</span>Your Taste</button>
+          <button class="active" onclick="go('fridge', this)"><span class="nico">🚪</span>Your Fridge</button>
+          <button onclick="go('bell', this)"><span class="nico">🔔</span><span class="badge">3</span>Alerts</button>
+        </nav>
+      </div>
+
+      <!-- ===== Fridge door (on top) ===== -->
+      <div class="door-stage" id="stage">
+        <div class="door">
+          <div class="door-brand">
+            <div class="logo">🧊</div>
+            <h1>Fridge<b>Chef</b></h1>
+            <p>your cold-storage cooking assistant</p>
+          </div>
+          <div class="door-handle"></div>
+          <div class="door-tap">tap to open the fridge</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">Tap the fridge door to open • use the bottom nav to explore</div>
+
+<script>
+  const screen = document.getElementById('screen');
+  const stage = document.getElementById('stage');
+  let isOpen = false;
+  let animating = false;
+
+  function toggleDoor() {
+    if (animating) return;
+    isOpen = !isOpen;
+    screen.classList.toggle('open', isOpen);
+  }
+  stage.addEventListener('click', toggleDoor);
+
+  // auto-open shortly after load for the "door opening" reveal
+  window.addEventListener('load', () => {
+    setTimeout(toggleDoor, 700);
+  });
+
+  function setView(view) {
+    document.querySelectorAll('.view').forEach(v =>
+      v.classList.toggle('active', v.dataset.view === view));
+    document.querySelector('.scroll').scrollTo({ top: 0 });
+  }
+
+  // every tab switch closes then re-opens the fridge door
+  function go(view, btn) {
+    if (animating) return;
+    const current = document.querySelector('.view.active');
+    if (current && current.dataset.view === view) return; // already here
+
+    animating = true;
+    screen.classList.add('door-quick');
+
+    // highlight the new tab immediately
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // 1) shut the door
+    isOpen = false;
+    screen.classList.remove('open');
+
+    // 2) swap the shelf behind the closed door, then swing it back open
+    setTimeout(() => {
+      setView(view);
+      isOpen = true;
+      screen.classList.add('open');
+      setTimeout(() => {
+        animating = false;
+        screen.classList.remove('door-quick');
+      }, 540);
+    }, 480);
+  }
+
+  function pickTaste(card) {
+    card.parentElement.querySelectorAll('.taste-card').forEach(c => c.classList.remove('sel'));
+    card.classList.add('sel');
+  }
+
+  function snap(btn) {
+    const lbl = btn.querySelector('.lbl b');
+    const original = lbl.textContent;
+    lbl.textContent = 'Scanning…';
+    setTimeout(() => { lbl.textContent = '3 items added ✓'; }, 1100);
+    setTimeout(() => { lbl.textContent = original; }, 2600);
+  }
+
+  // chips toggle selection
+  document.querySelectorAll('.chip').forEach(ch =>
+    ch.addEventListener('click', () => ch.classList.toggle('sel')));
+</script>
+</body>
+</html>
