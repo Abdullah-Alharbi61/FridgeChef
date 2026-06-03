@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FridgeChef · Design 1 (First Release)</title>
+    <style>
+      /* ----------------------------------------------------------------
+         Design tokens mirrored from frontend/src/constants/theme.ts
+         Colors.light + Spacing scale, so this mockup matches the app.
+      ---------------------------------------------------------------- */
+      :root {
+        --text: #000000;
+        --background: #ffffff;
+        --background-element: #f0f0f3;
+        --background-selected: #e0e1e6;
+        --text-secondary: #60646c;
+
+        /* Fridge accents (cool, fresh) */
+        --chill: #5db4d8;
+        --chill-deep: #2f7fa8;
+        --frost: #e8f4f9;
+        --accent: #3c87f7;
+
+        --s-half: 2px;
+        --s-1: 4px;
+        --s-2: 8px;
+        --s-3: 16px;
+        --s-4: 24px;
+        --s-5: 32px;
+        --s-6: 64px;
+
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+          Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font);
+        background: #d7dde3;
+        background-image: radial-gradient(
+            1200px 800px at 80% -10%,
+            #eef3f7 0%,
+            transparent 60%
+          ),
+          radial-gradient(900px 700px at -10% 110%, #e2e8ee 0%, transparent 55%);
+        color: var(--text);
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-6);
+        justify-content: center;
+        align-items: flex-start;
+        padding: 48px 24px 80px;
+        min-height: 100vh;
+      }
+
+      .frame-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--s-3);
+      }
+
+      .frame-label {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      /* iPhone-ish device frame */
+      .phone {
+        width: 390px;
+        height: 844px;
+        background: var(--background);
+        border-radius: 46px;
+        border: 12px solid #0c0d0f;
+        box-shadow: 0 30px 70px rgba(20, 30, 45, 0.35);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .notch {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 30px;
+        background: #0c0d0f;
+        border-radius: 18px;
+        z-index: 50;
+      }
+
+      .status-bar {
+        height: 52px;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 0 26px 6px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .status-bar .icons {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 12px;
+      }
+
+      .screen {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+        position: relative;
+      }
+      .screen::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* ---------------- Top app bar ---------------- */
+      .appbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--s-2) var(--s-4) var(--s-3);
+      }
+      .greeting {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .greeting .hi {
+        font-size: 14px;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+      .greeting .name {
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .taste-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--background-element);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        border: 1px solid var(--background-selected);
+      }
+      .taste-pill .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #34c759;
+      }
+
+      .bell {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--background-element);
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        border: 1px solid var(--background-selected);
+        cursor: pointer;
+      }
+      .bell .badge {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        width: 9px;
+        height: 9px;
+        background: #ff3b30;
+        border-radius: 50%;
+        border: 2px solid var(--background);
+      }
+
+      .appbar-right {
+        display: flex;
+        align-items: center;
+        gap: var(--s-2);
+      }
+
+      /* ---------------- The Fridge ---------------- */
+      .fridge {
+        margin: var(--s-2) var(--s-4) 0;
+        border-radius: 28px;
+        padding: 18px;
+        background: linear-gradient(180deg, #f3f8fb 0%, #e3eef5 100%);
+        border: 1px solid #d5e3ec;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 14px 30px rgba(47, 127, 168, 0.12);
+        position: relative;
+      }
+      .fridge-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .fridge-head .title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--chill-deep);
+      }
+      .fridge-head .freshness {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .door {
+        border-radius: 20px;
+        background: linear-gradient(180deg, #ffffff 0%, #f4f9fc 100%);
+        border: 1px solid #dde9f0;
+        overflow: hidden;
+      }
+      .handle {
+        position: absolute;
+        right: 30px;
+        top: 86px;
+        bottom: 150px;
+        width: 8px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #cdd9e1, #aebcc7);
+        box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.8);
+        z-index: 3;
+      }
+
+      .shelf {
+        padding: 12px 14px;
+        border-bottom: 2px solid #e6eff5;
+        position: relative;
+      }
+      .shelf:last-child {
+        border-bottom: none;
+      }
+      .shelf-label {
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .items {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fff;
+        border: 1px solid #e2ebf1;
+        border-radius: 12px;
+        padding: 7px 11px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 2px 4px rgba(47, 127, 168, 0.06);
+      }
+      .item .emoji {
+        font-size: 16px;
+      }
+      .item .qty {
+        font-size: 11px;
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+      .item.expiring {
+        border-color: #ffd9b0;
+        background: #fff7ee;
+      }
+      .item.expiring .qty {
+        color: #c0681c;
+      }
+
+      /* ---------------- Photo CTA ---------------- */
+      .cta {
+        margin: var(--s-4) var(--s-4) var(--s-2);
+      }
+      .photo-btn {
+        width: 100%;
+        border: none;
+        cursor: pointer;
+        border-radius: 22px;
+        padding: 18px 20px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--chill) 0%, var(--chill-deep) 100%);
+        box-shadow: 0 12px 24px rgba(47, 127, 168, 0.35);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-align: left;
+      }
+      .photo-btn .cam {
+        width: 50px;
+        height: 50px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.22);
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        flex: 0 0 auto;
+      }
+      .photo-btn .label {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .photo-btn .label .big {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .photo-btn .label .sub {
+        font-size: 12.5px;
+        font-weight: 500;
+        opacity: 0.9;
+      }
+      .photo-btn .chev {
+        margin-left: auto;
+        font-size: 20px;
+        opacity: 0.85;
+      }
+
+      .secondary-row {
+        display: flex;
+        gap: var(--s-2);
+        margin: var(--s-2) var(--s-4) 0;
+      }
+      .secondary-btn {
+        flex: 1;
+        background: var(--background-element);
+        border: 1px solid var(--background-selected);
+        border-radius: 16px;
+        padding: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        color: var(--text);
+      }
+
+      /* ---------------- Trending ---------------- */
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin: var(--s-4) var(--s-4) var(--s-2);
+      }
+      .section-head h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .section-head a {
+        font-size: 13px;
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .trending {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        padding: 4px var(--s-4) var(--s-2);
+        scroll-snap-type: x mandatory;
+      }
+      .trending::-webkit-scrollbar {
+        display: none;
+      }
+      .card {
+        flex: 0 0 200px;
+        scroll-snap-align: start;
+        border-radius: 20px;
+        overflow: hidden;
+        background: var(--background-element);
+        border: 1px solid var(--background-selected);
+      }
+      .card .thumb {
+        height: 124px;
+        display: grid;
+        place-items: center;
+        font-size: 52px;
+      }
+      .card .thumb.a { background: linear-gradient(135deg, #ffe3c7, #ffc59b); }
+      .card .thumb.b { background: linear-gradient(135deg, #d6f0d8, #aee0b2); }
+      .card .thumb.c { background: linear-gradient(135deg, #ffd9dd, #ffb8c1); }
+      .card .thumb.d { background: linear-gradient(135deg, #d9e7ff, #b5cdff); }
+      .card .body {
+        padding: 12px 14px 14px;
+      }
+      .card .body .name {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .card .body .meta {
+        display: flex;
+        gap: 10px;
+        font-size: 11.5px;
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+      .card .body .have {
+        margin-top: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #2e9d5b;
+      }
+
+      .spacer {
+        height: 96px;
+      }
+
+      /* ---------------- Bottom nav ---------------- */
+      .tabbar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 84px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--background-element);
+        display: flex;
+        padding: 10px 12px 26px;
+      }
+      .tab {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        cursor: pointer;
+      }
+      .tab .ic {
+        font-size: 21px;
+        line-height: 1;
+      }
+      .tab.active {
+        color: var(--chill-deep);
+      }
+
+      /* ---------------- Notifications overlay (second frame) ---------------- */
+      .notif-screen {
+        padding: var(--s-3) var(--s-4) var(--s-4);
+      }
+      .notif-title {
+        font-size: 26px;
+        font-weight: 700;
+        margin: var(--s-2) 0 var(--s-3);
+      }
+      .notif {
+        display: flex;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 16px;
+        background: var(--background-element);
+        margin-bottom: 10px;
+        align-items: flex-start;
+      }
+      .notif.alert {
+        background: var(--frost);
+        border: 1px solid #cfe6f1;
+      }
+      .notif .nic {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+        background: #fff;
+        flex: 0 0 auto;
+      }
+      .notif .ntext .nt {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+      .notif .ntext .nd {
+        font-size: 13px;
+        color: var(--text-secondary);
+        font-weight: 500;
+        line-height: 1.35;
+      }
+      .notif .ntext .time {
+        font-size: 11px;
+        color: var(--text-secondary);
+        margin-top: 6px;
+        font-weight: 600;
+      }
+      .notif-cta {
+        margin-top: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--chill-deep);
+        color: #fff;
+        border: none;
+        padding: 9px 14px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .legend {
+        max-width: 820px;
+        flex-basis: 100%;
+        color: #46505a;
+        font-size: 14px;
+        line-height: 1.6;
+        text-align: center;
+      }
+      .legend code {
+        background: rgba(0, 0, 0, 0.06);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============================ HOME SCREEN ============================ -->
+    <div class="frame-wrap">
+      <div class="frame-label">Home · your fridge</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status-bar">
+          <span>9:41</span>
+          <span class="icons">📶 􀙇 100%</span>
+        </div>
+
+        <div class="screen">
+          <!-- Top app bar -->
+          <div class="appbar">
+            <div class="greeting">
+              <span class="hi">Good morning</span>
+              <span class="name">Ethan's Fridge</span>
+            </div>
+            <div class="appbar-right">
+              <span class="taste-pill"><span class="dot"></span>Healthy</span>
+              <div class="bell">🔔<span class="badge"></span></div>
+            </div>
+          </div>
+
+          <!-- The fridge: shelves of food, door + handle -->
+          <div class="fridge">
+            <div class="handle"></div>
+            <div class="fridge-head">
+              <span class="title">❄️ Inside your fridge</span>
+              <span class="freshness">12 items · updated 2d ago</span>
+            </div>
+            <div class="door">
+              <div class="shelf">
+                <div class="shelf-label">Top shelf · Proteins</div>
+                <div class="items">
+                  <span class="item"><span class="emoji">🥚</span>Eggs<span class="qty">×6</span></span>
+                  <span class="item expiring"><span class="emoji">🍗</span>Chicken<span class="qty">2d left</span></span>
+                  <span class="item"><span class="emoji">🧀</span>Cheese</span>
+                </div>
+              </div>
+              <div class="shelf">
+                <div class="shelf-label">Middle shelf · Produce</div>
+                <div class="items">
+                  <span class="item"><span class="emoji">🥬</span>Spinach</span>
+                  <span class="item expiring"><span class="emoji">🍅</span>Tomatoes<span class="qty">1d left</span></span>
+                  <span class="item"><span class="emoji">🥕</span>Carrots<span class="qty">×4</span></span>
+                  <span class="item"><span class="emoji">🍋</span>Lemon</span>
+                </div>
+              </div>
+              <div class="shelf">
+                <div class="shelf-label">Door · Condiments</div>
+                <div class="items">
+                  <span class="item"><span class="emoji">🌶️</span>Hot sauce</span>
+                  <span class="item"><span class="emoji">🥛</span>Milk<span class="qty">½</span></span>
+                  <span class="item"><span class="emoji">🧈</span>Butter</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Large photo button -->
+          <div class="cta">
+            <button class="photo-btn">
+              <span class="cam">📷</span>
+              <span class="label">
+                <span class="big">Snap your fridge</span>
+                <span class="sub">We'll detect ingredients & update your shelves</span>
+              </span>
+              <span class="chev">›</span>
+            </button>
+          </div>
+          <div class="secondary-row">
+            <button class="secondary-btn">✏️ Add by hand</button>
+            <button class="secondary-btn">🍳 Cook now</button>
+          </div>
+
+          <!-- Trending, horizontally scrollable -->
+          <div class="section-head">
+            <h3>Trending right now</h3>
+            <a href="#">See all</a>
+          </div>
+          <div class="trending">
+            <div class="card">
+              <div class="thumb a">🍜</div>
+              <div class="body">
+                <div class="name">Garlic Chicken Ramen</div>
+                <div class="meta"><span>⏱ 25 min</span><span>🔥 Asian</span></div>
+                <div class="have">✓ You have 6 / 7 items</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="thumb b">🥗</div>
+              <div class="body">
+                <div class="name">Spinach & Egg Bowl</div>
+                <div class="meta"><span>⏱ 12 min</span><span>🥬 Healthy</span></div>
+                <div class="have">✓ You have all items</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="thumb c">🍝</div>
+              <div class="body">
+                <div class="name">Tomato Butter Pasta</div>
+                <div class="meta"><span>⏱ 20 min</span><span>💸 Budget</span></div>
+                <div class="have">✓ You have 5 / 6 items</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="thumb d">🌮</div>
+              <div class="body">
+                <div class="name">Quick Chicken Tacos</div>
+                <div class="meta"><span>⏱ 18 min</span><span>🌶️ Spicy</span></div>
+                <div class="have">✓ You have 4 / 6 items</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+        </div>
+
+        <!-- Bottom nav bar (PLAN: your fridge / your taste / notifications) -->
+        <div class="tabbar">
+          <div class="tab active"><span class="ic">🧊</span>Your Fridge</div>
+          <div class="tab"><span class="ic">🍽️</span>Your Taste</div>
+          <div class="tab"><span class="ic">🔔</span>Alerts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================== NOTIFICATIONS SCREEN ====================== -->
+    <div class="frame-wrap">
+      <div class="frame-label">Notifications center</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status-bar">
+          <span>9:41</span>
+          <span class="icons">📶 􀙇 100%</span>
+        </div>
+        <div class="screen">
+          <div class="notif-screen">
+            <div class="notif-title">Notifications</div>
+
+            <div class="notif alert">
+              <div class="nic">📸</div>
+              <div class="ntext">
+                <div class="nt">Time for a fridge check-in</div>
+                <div class="nd">
+                  You haven't updated your fridge in a bit! Take a photo now to
+                  get fresh recommendations.
+                </div>
+                <button class="notif-cta">📷 Take a photo</button>
+              </div>
+            </div>
+
+            <div class="notif">
+              <div class="nic">⏳</div>
+              <div class="ntext">
+                <div class="nt">Use it before it's gone</div>
+                <div class="nd">Your tomatoes expire in 1 day — try Tomato Butter Pasta tonight.</div>
+                <div class="time">2h ago</div>
+              </div>
+            </div>
+
+            <div class="notif">
+              <div class="nic">🍗</div>
+              <div class="ntext">
+                <div class="nt">Chicken expiring soon</div>
+                <div class="nd">2 days left. We found 3 quick recipes that use it.</div>
+                <div class="time">Yesterday</div>
+              </div>
+            </div>
+
+            <div class="notif">
+              <div class="nic">✨</div>
+              <div class="ntext">
+                <div class="nt">New recipes match your taste</div>
+                <div class="nd">5 healthy, under-20-minute meals you can make right now.</div>
+                <div class="time">Yesterday</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab"><span class="ic">🧊</span>Your Fridge</div>
+          <div class="tab"><span class="ic">🍽️</span>Your Taste</div>
+          <div class="tab active"><span class="ic">🔔</span>Alerts</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="legend">
+      <strong>FridgeChef — Design 1 (first release).</strong> Mockup themed to the
+      app's design system (<code>Colors.light</code> + <code>Spacing</code> from
+      <code>frontend/src/constants/theme.ts</code>). Covers the P0 UI components from
+      <code>PLAN.md</code>: a fridge-feel home page with shelves of food, a large
+      "snap your fridge" photo button (plus manual add), horizontally scrollable
+      trending recipes, the nav bar (Your&nbsp;Fridge / Your&nbsp;Taste / Alerts),
+      and the notifications center. Open this file in any browser.
+    </p>
+  </body>
+</html>

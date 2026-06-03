@@ -133,9 +133,11 @@
 
   /* faster swing used for tab switches */
   .door-quick .door { transition: transform .5s cubic-bezier(0.72, 0, 0.18, 1); }
+  /* snap shut with no animation — only the opening swing is animated */
+  .no-anim .door { transition: none !important; }
   /* hide the launch branding during quick tab swings — just the metal door */
   .door-quick .door-brand,
-  .door-quick .door-tap { opacity: 0; transition: opacity .15s ease; }
+  .door-quick .door-tap { opacity: 0; animation: none; transition: opacity .15s ease; }
 
   .door-handle {
     position: absolute;
@@ -703,20 +705,22 @@
     document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
-    // 1) shut the door
+    // 1) snap the door shut instantly (no closing animation) + swap the shelf behind it
+    screen.classList.add('no-anim');
     isOpen = false;
     screen.classList.remove('open');
+    setView(view);
 
-    // 2) swap the shelf behind the closed door, then swing it back open
-    setTimeout(() => {
-      setView(view);
+    // 2) next frame: re-enable the transition and swing the door open
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      screen.classList.remove('no-anim');
       isOpen = true;
       screen.classList.add('open');
       setTimeout(() => {
         animating = false;
         screen.classList.remove('door-quick');
       }, 540);
-    }, 480);
+    }));
   }
 
   function pickTaste(card) {

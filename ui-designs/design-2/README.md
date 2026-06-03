@@ -11,12 +11,15 @@ interactive mockup.
 
 ### Previews
 
-| Door opening | Your Fridge | Your Taste | Alerts |
-|---|---|---|---|
-| ![door](previews/preview-dooropen.png) | ![fridge](previews/preview-fridge.png) | ![taste](previews/preview-taste.png) | ![alerts](previews/preview-bell.png) |
+| Door opening | Your Fridge | Your Taste | Alerts | Tab swing |
+|---|---|---|---|---|
+| ![door](previews/preview-dooropen.png) | ![fridge](previews/preview-fridge.png) | ![taste](previews/preview-taste.png) | ![alerts](previews/preview-bell.png) | ![tabswing](previews/preview-tabswing.png) |
 
 - The fridge **door auto-opens** ~0.7s after load (swings on a left hinge with a cold
   light bloom). Tap the door to close/open it again.
+- **Every tab switch** shuts the door and swings it back open to reveal the new shelf —
+  a quicker swing than the launch reveal, with the launch branding hidden so it reads as
+  a plain metal door. (Tapping the tab you're already on does nothing.)
 - Use the **bottom nav** to move between the three first-release surfaces.
 - The "Scan my fridge" button, taste cards, and ingredient chips are all interactive.
 
