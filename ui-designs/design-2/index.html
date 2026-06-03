@@ -293,6 +293,72 @@
   }
   .manual:hover { background: var(--frost); border-color: var(--cyan); }
 
+  /* search bar */
+  .search {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    border-radius: 999px;
+    background: var(--white);
+    border: 1px solid var(--metal-2);
+    box-shadow: 0 6px 16px -12px rgba(47,126,156,0.45);
+    cursor: text;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .search:hover { border-color: var(--glow); box-shadow: var(--shadow-cold); }
+  .search .mag { font-size: 16px; opacity: .7; }
+  .search span { font-size: 14px; color: var(--ink-faint); font-weight: 500; }
+
+  /* secondary input options (image / manual) side by side */
+  .input-row { display: flex; gap: 10px; margin-top: 10px; }
+  .input-btn {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 14px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--metal-2);
+    background: var(--white);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .input-btn .ib-ico { font-size: 22px; }
+  .input-btn b { font-size: 13px; }
+  .input-btn span { font-size: 11px; color: var(--ink-faint); }
+  .input-btn:hover { border-color: var(--cyan); background: var(--frost); box-shadow: var(--shadow-cold); }
+
+  /* canonical-name caption + detected variants */
+  .canon-note {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 13px;
+    margin-bottom: 14px;
+    border-radius: var(--radius-sm);
+    background: var(--frost);
+    border: 1px solid var(--ice-deep);
+    font-size: 12px; color: var(--ink-soft); line-height: 1.4;
+  }
+  .canon-note b { color: var(--cyan-deep); }
+  .chip .variants { font-size: 10px; color: var(--ink-faint); font-weight: 600; }
+
+  /* profile header */
+  .profile-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px;
+    margin-bottom: 8px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(160deg, var(--frost), var(--white));
+    border: 1px solid var(--metal-2);
+  }
+  .profile-head .avatar {
+    flex: none; width: 54px; height: 54px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 26px;
+    background: linear-gradient(160deg, var(--glow), var(--ice));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6);
+  }
+  .profile-head b { font-size: 17px; display: block; }
+  .profile-head span { font-size: 13px; color: var(--ink-soft); }
+
   .section-title {
     display: flex; align-items: center; justify-content: space-between;
     margin: 26px 2px 12px;
@@ -507,24 +573,32 @@
       <div class="app">
         <div class="scroll">
 
-          <!-- YOUR FRIDGE (home) -->
-          <section class="view active" data-view="fridge">
+          <!-- HOME: camera + image inputs, search, trending -->
+          <section class="view active" data-view="home">
             <div class="top">
               <div>
-                <div class="eyebrow">Your Fridge</div>
+                <div class="eyebrow">Home</div>
                 <h2>Good morning, Ethan</h2>
               </div>
               <div class="temp-pill"><span class="snow">❄</span> 38°F</div>
+            </div>
+
+            <div class="search">
+              <span class="mag">🔍</span>
+              <span>Search recipes or ingredients</span>
             </div>
 
             <button class="photo-btn" onclick="snap(this)">
               <span class="cam">📷</span>
               <span class="lbl">
                 <b>Scan my fridge</b>
-                <span>Snap a photo — we'll add the items</span>
+                <span>Snap a photo — we'll detect the items</span>
               </span>
             </button>
-            <button class="manual">＋ Add ingredients manually</button>
+            <div class="input-row">
+              <button class="input-btn"><span class="ib-ico">🖼️</span><b>Upload image</b><span>from camera roll</span></button>
+              <button class="input-btn"><span class="ib-ico">✏️</span><b>Add manually</b><span>type ingredients</span></button>
+            </div>
 
             <div class="section-title">
               <h3>Trending now</h3>
@@ -538,8 +612,29 @@
             </div>
 
             <div class="section-title">
-              <h3>On your shelves</h3>
-              <a href="#">Edit</a>
+              <h3>Quick picks for you</h3>
+              <a href="#">See all</a>
+            </div>
+            <div class="trending">
+              <div class="trend-card"><div class="thumb">🥘</div><div class="meta"><b>Chicken Stir-fry</b><span>uses hot sauce</span></div></div>
+              <div class="trend-card"><div class="thumb">🍲</div><div class="meta"><b>Veggie Soup</b><span>6 of your items</span></div></div>
+              <div class="trend-card"><div class="thumb">🌯</div><div class="meta"><b>Egg Wrap</b><span>3 of your items</span></div></div>
+            </div>
+          </section>
+
+          <!-- YOUR FRIDGE: detected inventory (canonical names) -->
+          <section class="view" data-view="fridge">
+            <div class="top">
+              <div>
+                <div class="eyebrow">Your Fridge</div>
+                <h2>What's inside</h2>
+              </div>
+              <div class="temp-pill"><span class="snow">❄</span> 38°F</div>
+            </div>
+
+            <div class="canon-note">
+              <span>🧊</span>
+              <span>Detected from your last scan and grouped by <b>canonical name</b> — e.g. tabasco, sriracha &amp; chili oil all become <b>Hot Sauce</b>.</span>
             </div>
 
             <div class="shelf">
@@ -564,56 +659,33 @@
             <div class="shelf">
               <div class="shelf-head"><span>🧂</span><h4>Condiments</h4><span class="count">2 items</span></div>
               <div class="items">
-                <div class="chip"><span class="ico">🌶️</span> Hot Sauce <span class="exp">90d</span></div>
+                <div class="chip">
+                  <span class="ico">🌶️</span>
+                  <span>Hot Sauce<span class="variants"> sriracha · chili oil · tabasco</span></span>
+                  <span class="exp">90d</span>
+                </div>
                 <div class="chip"><span class="ico">🫙</span> Soy Sauce <span class="exp">120d</span></div>
               </div>
             </div>
           </section>
 
-          <!-- YOUR TASTE -->
-          <section class="view" data-view="taste">
+          <!-- PROFILE: notifications + taste preferences -->
+          <section class="view" data-view="profile">
             <div class="top">
               <div>
-                <div class="eyebrow">Your Taste</div>
-                <h2>How do you<br>want to cook?</h2>
+                <div class="eyebrow">Profile</div>
+                <h2>Ethan</h2>
               </div>
             </div>
-            <button class="taste-card sel" onclick="pickTaste(this)">
-              <span class="t-ico">👨‍🍳</span>
-              <span class="t-txt"><b>Cook anything</b><span>Surprise me — fancy or simple</span></span>
-              <span class="check">✓</span>
-            </button>
-            <button class="taste-card" onclick="pickTaste(this)">
-              <span class="t-ico">🥗</span>
-              <span class="t-txt"><b>Cook healthy</b><span>Balanced, fresh, lighter meals</span></span>
-              <span class="check">✓</span>
-            </button>
-            <button class="taste-card" onclick="pickTaste(this)">
-              <span class="t-ico">💸</span>
-              <span class="t-txt"><b>Cook on a budget</b><span>Use what I have, waste nothing</span></span>
-              <span class="check">✓</span>
-            </button>
 
-            <div class="section-title"><h3>Fine-tune</h3></div>
-            <div class="shelf">
-              <div class="items">
-                <div class="chip sel">🥢 Asian</div>
-                <div class="chip">🍝 Italian</div>
-                <div class="chip">🌮 Mexican</div>
-                <div class="chip sel">⚡ Quick meals</div>
-                <div class="chip">🌱 Vegetarian</div>
-                <div class="chip">🥜 Nut-free</div>
-              </div>
+            <div class="profile-head">
+              <span class="avatar">🧑‍🍳</span>
+              <span><b>Ethan</b><span>12 ingredients tracked · 8 recipes cooked</span></span>
             </div>
-          </section>
 
-          <!-- NOTIFICATIONS -->
-          <section class="view" data-view="bell">
-            <div class="top">
-              <div>
-                <div class="eyebrow">Notifications</div>
-                <h2>Stay fresh</h2>
-              </div>
+            <div class="section-title">
+              <h3>Notifications</h3>
+              <a href="#">Clear</a>
             </div>
             <div class="notif alert">
               <span class="n-ico">📸</span>
@@ -639,15 +711,46 @@
                 <time>Yesterday</time>
               </span>
             </div>
+
+            <div class="section-title">
+              <h3>Your taste</h3>
+            </div>
+            <button class="taste-card sel" onclick="pickTaste(this)">
+              <span class="t-ico">👨‍🍳</span>
+              <span class="t-txt"><b>Cook anything</b><span>Surprise me — fancy or simple</span></span>
+              <span class="check">✓</span>
+            </button>
+            <button class="taste-card" onclick="pickTaste(this)">
+              <span class="t-ico">🥗</span>
+              <span class="t-txt"><b>Cook healthy</b><span>Balanced, fresh, lighter meals</span></span>
+              <span class="check">✓</span>
+            </button>
+            <button class="taste-card" onclick="pickTaste(this)">
+              <span class="t-ico">💸</span>
+              <span class="t-txt"><b>Cook on a budget</b><span>Use what I have, waste nothing</span></span>
+              <span class="check">✓</span>
+            </button>
+
+            <div class="section-title"><h3>Cuisine &amp; diet</h3></div>
+            <div class="shelf">
+              <div class="items">
+                <div class="chip sel">🥢 Asian</div>
+                <div class="chip">🍝 Italian</div>
+                <div class="chip">🌮 Mexican</div>
+                <div class="chip sel">⚡ Quick meals</div>
+                <div class="chip">🌱 Vegetarian</div>
+                <div class="chip">🥜 Nut-free</div>
+              </div>
+            </div>
           </section>
 
         </div>
 
         <!-- bottom nav -->
         <nav class="nav">
-          <button onclick="go('taste', this)"><span class="nico">🧊</span>Your Taste</button>
-          <button class="active" onclick="go('fridge', this)"><span class="nico">🚪</span>Your Fridge</button>
-          <button onclick="go('bell', this)"><span class="nico">🔔</span><span class="badge">3</span>Alerts</button>
+          <button class="active" onclick="go('home', this)"><span class="nico">🏠</span>Home</button>
+          <button onclick="go('fridge', this)"><span class="nico">🧊</span>Your Fridge</button>
+          <button onclick="go('profile', this)"><span class="nico">👤</span><span class="badge">3</span>Profile</button>
         </nav>
       </div>
 

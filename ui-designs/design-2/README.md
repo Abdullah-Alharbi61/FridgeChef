@@ -9,36 +9,48 @@ brushed-steel surfaces, and frosty hover/selection states.
 Open `index.html` in any browser (no build step, no dependencies). It's a phone-framed, interactive mockup.
 
 ```
-open ui-designs/design-1/index.html
+open ui-designs/design-2/index.html
 ```
 
 ### Previews
 
-| Door opening | Your Fridge | Your Taste | Alerts | Tab swing |
+| Door opening | Home | Your Fridge | Profile | Tab swing |
 |---|---|---|---|---|
-| ![door](previews/preview-dooropen.png) | ![fridge](previews/preview-fridge.png) | ![taste](previews/preview-taste.png) | ![alerts](previews/preview-bell.png) | ![tabswing](previews/preview-tabswing.png) |
+| ![door](previews/preview-dooropen.png) | ![home](previews/preview-home.png) | ![fridge](previews/preview-fridge.png) | ![profile](previews/preview-profile.png) | ![tabswing](previews/preview-tabswing.png) |
 
 - The fridge **door auto-opens** ~0.7s after load (swings on a left hinge with a cold
   light bloom). Tap the door to close/open it again.
-- **Every tab switch** shuts the door and swings it back open to reveal the new shelf —
-  a quicker swing than the launch reveal, with the launch branding hidden so it reads as
-  a plain metal door. (Tapping the tab you're already on does nothing.)
-- Use the **bottom nav** to move between the three first-release surfaces.
-- The "Scan my fridge" button, taste cards, and ingredient chips are all interactive.
+- **Every tab switch** snaps the door shut, swaps the view behind it, then swings it back
+  open to reveal the new shelf (only the opening half is animated). Tapping the tab you're
+  already on does nothing.
+- The "Scan my fridge" button, input options, taste cards, and ingredient chips are all
+  interactive.
+
+## Navigation
+
+Three tabs: **Home · Your Fridge · Profile**
+
+- **Home** — camera + image inputs ("Scan my fridge", upload image, add manually), a
+  search bar, and scrollable trending / quick-pick recipes.
+- **Your Fridge** — ingredients detected by the vision model on your fridge photos,
+  grouped by **canonical name** (e.g. tabasco / sriracha / chili oil → **Hot Sauce**),
+  with expiry per item.
+- **Profile** — notifications center (incl. the "you haven't updated your fridge in a
+  bit!" prompt) plus "Your taste" preferences (cook anything / healthy / on a budget) and
+  cuisine & diet tags.
 
 ## How it maps to PLAN.md (first release)
 
 | PLAN item | Where it lives in this design |
 |---|---|
-| Home page that "feels like a personal fridge" | Door-open animation + shelves with a real shelf line under each |
+| Home page that "feels like a personal fridge" | Door-open animation + brushed-metal door |
 | Open/closing a door, "cool" feel | `.door` swings on `rotateY` with perspective + `cold-bloom` light |
-| Large button to take a photo | Primary "Scan my fridge" button on the home view |
-| Manual ingredient input | "＋ Add ingredients manually" secondary button |
-| Scrollable trending food items | Horizontal `.trending` carousel |
-| Ingredients with canonical name + expiry + tag grouping | Chips show name + expiry (`3d`, soon items tinted); grouped by tag shelves (Produce / Dairy & Protein / Condiments — e.g. sriracha → "Hot Sauce" under Condiments) |
-| Nav: "your taste" (fancy/healthy/budget) | **Your Taste** view: 3 selectable cook modes + cuisine fine-tuning |
-| Nav: "your fridge" | **Your Fridge** home view |
-| Notifications center | **Alerts** view incl. the "you haven't updated your fridge in a bit!" prompt |
+| Large button to take a photo | Primary "Scan my fridge" button on **Home** |
+| Image + manual ingredient input | "Upload image" and "Add manually" options on **Home** |
+| Scrollable trending food items | Horizontal `.trending` carousels on **Home** |
+| Ingredients with canonical name + expiry + tag grouping | **Your Fridge** shelves (Produce / Dairy & Protein / Condiments); chips show canonical name + expiry, with detected variants (sriracha · chili oil · tabasco → Hot Sauce) |
+| Nav: "your taste" (fancy/healthy/budget) | **Profile** → 3 selectable cook modes + cuisine/diet tags |
+| Notifications center | **Profile** → notifications incl. the "you haven't updated your fridge in a bit!" prompt |
 
 ## Visual language
 
