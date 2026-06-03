@@ -6,8 +6,11 @@ brushed-steel surfaces, and frosty hover/selection states.
 
 ## View it
 
-Open `index.html` in any browser (no build step, no dependencies). It's a phone-framed,
-interactive mockup.
+Open `index.html` in any browser (no build step, no dependencies). It's a phone-framed, interactive mockup.
+
+```
+open ui-designs/design-2/index.html
+```
 
 ### Previews
 

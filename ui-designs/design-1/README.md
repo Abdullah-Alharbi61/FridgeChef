@@ -1,7 +1,10 @@
 # FridgeChef — Design 1 (First Release)
 
 A clickable, self-contained UI mockup for the **P0 / first-release** scope in
-[`PLAN.md`](../../PLAN.md). Open `index.html` in any browser — no build step.
+[`PLAN.md`](../../PLAN.md). Open `index.html` via the terminal:
+```
+open ui-designs/design-1/index.html
+```
 
 ## What it covers
 
