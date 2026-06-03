@@ -9,7 +9,7 @@ brushed-steel surfaces, and frosty hover/selection states.
 Open `index.html` in any browser (no build step, no dependencies). It's a phone-framed, interactive mockup.
 
 ```
-open ui-designs/design-2/index.html
+open ui-designs/design-1/index.html
 ```
 
 ### Previews
