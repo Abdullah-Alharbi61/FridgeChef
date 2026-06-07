@@ -51,6 +51,14 @@ To install on macOS:
 brew install uv
 ```
 
+# Starting Backend Dev Server
+
+Inside directory /backend, run:
+
+```
+uv run fastapi dev app/main.py
+```
+
 # Local Postgres DB Setup
 
 Download Docker Desktop, which should also install docker compose. Inside /backend which contains docker-compose.yml, run:
@@ -73,20 +81,24 @@ Install required packages (alembic, psycopg[binary], etc.) using:
 uv sync
 ```
 
-Make sure you don't have a local postgres server running (e.g. postgres installed using brew), or the following command might use the wrong postgres server and fail. We want to use the docker db server. 
+Make sure you don't have a local postgres server running (e.g. postgres installed using brew), or the following command might use the wrong postgres server and fail. We want to use the docker db server.
 
 To create a migration file, run:
+
 ```
 uv run alembic revision --autogenerate -m "MESSAGE"
 ```
+
 Note: We only need to create migration file when we change the db schema. If someone created a new migration file, we just skip to the below command to change our db tables.
 
 To create the tables, run:
+
 ```
 uv run alembic upgrade head
 ```
 
 To check existing tables:
+
 ```
 docker exec -it fridgechef-db psql -U fridgechef -d fridgechef
 \dt
